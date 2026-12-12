@@ -1,0 +1,117 @@
+# ★ ZainWolf VPS Panel ★
+
+**SSH + Python Proxy + V2Ray + Trojan — all-in-one VPS autoscript**
+
+One script turns a fresh Ubuntu/Debian VPS into a complete tunneling server
+with a professional account panel. Built and tested end-to-end with real
+injector payloads (DarkTunnel / HTTP Injector style).
+
+![Protocols](https://img.shields.io/badge/SSH-Working-brightgreen)
+![Python Proxy](https://img.shields.io/badge/Python%20Proxy-Working-brightgreen)
+![V2Ray](https://img.shields.io/badge/V2Ray%20VMess%2FVLESS-Working-brightgreen)
+![Trojan](https://img.shields.io/badge/Trojan-Working-brightgreen)
+
+---
+
+## ✨ Features
+
+| Protocol | Port | Status |
+|----------|------|--------|
+| SSH (OpenSSH) | 22 | ✅ Working |
+| SSH (Dropbear) | 109, 143 | ✅ Working |
+| **Python Proxy** (payload + CONNECT) | 80, 8080 | ✅ Working |
+| SSH WebSocket | 80 | ✅ Working |
+| SSH WSS (TLS via Cloudflare) | 443 | ✅ Working |
+| V2Ray VMess WS TLS | 443 `/vmess` | ✅ Working |
+| V2Ray VLESS WS TLS | 443 `/vless` | ✅ Working |
+| Trojan WS TLS | 443 `/trojan` | ✅ Working |
+
+- 🎛️ **Professional panel** — type `menu` for a color UI with live protocol status (● WORKING / ● STOPPED)
+- 👥 Create SSH / VMess / VLESS / Trojan accounts with expiry dates
+- 🔗 Ready-to-share account details: target, proxy, payload, import links
+- 🧪 **Self-test on install** — creates a test account and verifies SSH login before finishing
+- 🔒 Python proxy targets are restricted to local SSH ports — it can never be abused as an open proxy
+- 🚫 No license check, no IP lock, no backdoor — clean code you can read
+
+## 📋 Requirements
+
+- VPS with root access — Ubuntu 20.04 / 22.04 / 24.04 or Debian 11 / 12
+- A domain on Cloudflare (free plan is fine)
+
+## ☁️ Cloudflare Setup (do this first)
+
+1. **DNS** → Add record → Type **A**, Name `ssh` (or any subdomain),
+   IPv4 = your VPS IP, **Proxy ON** (orange cloud)
+2. **SSL/TLS** → mode **Full**
+
+## 🚀 Installation
+
+```bash
+wget -O install.sh https://raw.githubusercontent.com/mrzain1915-wq/ZainWolf-VPS/main/install.sh && chmod +x install.sh && ./install.sh
+```
+
+The script asks for your domain (example: `ssh.yourdomain.com`), installs
+everything, runs a login self-test, and prints your default
+VMess / VLESS / Trojan links plus a protocol status table.
+
+## 🎛️ Panel
+
+```bash
+menu
+```
+
+```
+╔═════════════════════════════════════════╗
+║        ★  ZAINWOLF VPS PANEL  ★         ║
+║   SSH • Python Proxy • V2Ray • Trojan   ║
+╚═════════════════════════════════════════╝
+
+┌─────────────────────────────────────────┐
+│        PROTOCOL STATUS                  │
+├─────────────────────────────────────────┤
+│ SSH (OpenSSH 22)       ● WORKING        │
+│ Dropbear (109/143)     ● WORKING        │
+│ Python Proxy (80)      ● WORKING        │
+│ Python Proxy (8080)    ● WORKING        │
+│ VMess WS (443)         ● WORKING        │
+│ VLESS WS (443)         ● WORKING        │
+│ Trojan WS (443)        ● WORKING        │
+└─────────────────────────────────────────┘
+
+ 1) Create SSH account
+ 2) Create VMess account
+ 3) Create VLESS account
+ 4) Create Trojan account
+ 5) List accounts
+ 6) Delete SSH account
+ 7) Restart all services
+ 0) Exit
+```
+
+## 📱 Client Setup (DarkTunnel / HTTP Injector)
+
+**Direct mode (no proxy needed):**
+- Target: `ssh.yourdomain.com:80@username:password`
+- Payload:
+  ```
+  GET / HTTP/1.1[crlf]Host: ssh.yourdomain.com[crlf]Upgrade: websocket[crlf][crlf]
+  ```
+
+**HTTP Proxy mode:**
+- Proxy: `YOUR_VPS_IP:8080`
+- Target: `ssh.yourdomain.com:80@username:password`
+- Payload: your injector payload (HEAD/GET + CONNECT supported)
+
+The Python proxy handles payload, split payload, and CONNECT styles —
+including payloads with extra junk headers after CONNECT.
+
+## 🔧 How It Works
+
+```
+Client ──payload──▶ Python Proxy (80/8080) ──▶ Dropbear (109) ──▶ Internet
+Client ──TLS/WS───▶ Cloudflare ──▶ Nginx (443) ──▶ Xray (VMess/VLESS/Trojan)
+```
+
+## 📄 License
+
+Free to use and modify. Made with ❤️ by **Mr. Zain (ZainWolf)**.
