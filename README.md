@@ -1,6 +1,6 @@
 # ★ ZainWolf VPS Panel ★
 
-**SSH + Python Proxy + V2Ray + Trojan — all-in-one VPS autoscript**
+**SSH + Python Proxy + V2Ray + Trojan + SlowDNS — all-in-one VPS autoscript**
 
 One script turns a fresh Ubuntu/Debian VPS into a complete tunneling server
 with a professional account panel. Built and tested end-to-end with real
@@ -10,6 +10,8 @@ injector payloads (DarkTunnel / HTTP Injector style).
 ![Python Proxy](https://img.shields.io/badge/Python%20Proxy-Working-brightgreen)
 ![V2Ray](https://img.shields.io/badge/V2Ray%20VMess%2FVLESS-Working-brightgreen)
 ![Trojan](https://img.shields.io/badge/Trojan-Working-brightgreen)
+![SlowDNS](https://img.shields.io/badge/SlowDNS-Working-brightgreen)
+![Protected](https://img.shields.io/badge/Protected%20Build-Encrypted-gold)
 
 ---
 
@@ -37,9 +39,13 @@ injector payloads (DarkTunnel / HTTP Injector style).
 | V2Ray VMess WS TLS | 443 `/vmess` | ✅ Working |
 | V2Ray VLESS WS TLS | 443 `/vless` | ✅ Working |
 | Trojan WS TLS | 443 `/trojan` | ✅ Working |
+| SlowDNS (dnstt) | 53 UDP | ✅ Working |
 
 - 🎛️ **Professional panel** — type `menu` for a color UI with live protocol status (● WORKING / ● STOPPED)
 - 👥 Create SSH / VMess / VLESS / Trojan accounts with expiry dates
+- 🔐 Protected encrypted build — installation token required (single-use)
+- 📢 SSH connect banner with Telegram channel, shown to every user
+- 🐌 SlowDNS tunnel over DNS (UDP 53) with per-server key
 - 🔗 Ready-to-share account details: target, proxy, payload, import links
 - 📊 **Live protocol status** — install finish screen and panel both show which protocols are WORKING
 - 🔒 Python proxy targets are restricted to local SSH ports — it can never be abused as an open proxy
@@ -75,7 +81,7 @@ menu
 ```
 ==================================================
         Z A I N W O L F   V P S   P A N E L
-     SSH  |  Python Proxy  |  V2Ray  |  Trojan
+     SSH  |  Python Proxy  |  V2Ray  |  Trojan  |  SlowDNS
 ==================================================
 
   Domain    : ssh.yourdomain.com
@@ -89,6 +95,7 @@ menu
   [ WORKING ]  Python Proxy            Port 80
   [ WORKING ]  Python Proxy            Port 8080
   [ WORKING ]  VMess / VLESS / Trojan  Port 443
+  [ WORKING ]  SlowDNS                 Port 53 (UDP)
 --------------------------------------------------
 
 --------------------------------------------------
@@ -133,3 +140,18 @@ Client ──TLS/WS───▶ Cloudflare ──▶ Nginx (443) ──▶ Xray 
 ## 📄 License
 
 Free to use and modify. Made with ❤️ by **Mr. Zain (ZainWolf)**.
+
+---
+
+## 🐌 SlowDNS Setup
+
+SlowDNS tunnels SSH through DNS queries (UDP port 53) — useful where normal ports are blocked. After installation, create these two DNS records in Cloudflare:
+
+| Type | Name | Target | Proxy |
+|------|------|--------|-------|
+| NS | `dns` | `ns.yourdomain.com` | — |
+| A | `ns` | your VPS IP | **OFF (grey cloud)** |
+
+The panel shows the SlowDNS host (`dns.yourdomain.com`) and public key with every SSH account. Clients enter host + key in their SlowDNS app.
+
+> 🔐 Installation requires a single-use token. Get yours from our Telegram channel.
