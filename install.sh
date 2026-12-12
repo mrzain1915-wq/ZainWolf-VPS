@@ -39,7 +39,7 @@ echo "$DOMAIN" > /etc/vps-domain
 systemctl stop nginx ws-proxy xray dropbear 2>/dev/null || true
 
 apt-get update -y
-apt-get install -y openssh-server dropbear python3 curl wget unzip jq cron socat nginx openssl sshpass
+apt-get install -y openssh-server dropbear python3 curl wget unzip jq cron socat nginx openssl
 
 # ---------- OpenSSH ----------
 sed -i 's/^#\?Port .*/Port 22/' /etc/ssh/sshd_config
@@ -348,28 +348,26 @@ CFG=/usr/local/etc/xray/config.json
 # Colors
 G='\033[1;32m'; R='\033[1;31m'; Y='\033[1;33m'; C='\033[1;36m'; W='\033[1;37m'; N='\033[0m'
 
-port_status() {
+status_line() {
+  # $1 = port, $2 = label
   if ss -tln 2>/dev/null | grep -q ":$1 "; then
-    echo -e "${G}● WORKING${N}"
+    echo -e "  ${G}[ WORKING ]${N}  $2"
   else
-    echo -e "${R}● STOPPED${N}"
+    echo -e "  ${R}[ STOPPED ]${N}  $2"
   fi
 }
 
 show_status() {
-  echo -e "${C}┌─────────────────────────────────────────┐${N}"
-  echo -e "${C}│${W}        PROTOCOL STATUS                  ${C}│${N}"
-  echo -e "${C}├─────────────────────────────────────────┤${N}"
-  printf "${C}│${N} %-22s %s\n" "SSH (OpenSSH 22)"      "$(port_status 22)"
-  printf "${C}│${N} %-22s %s\n" "Dropbear (109/143)"    "$(port_status 109)"
-  printf "${C}│${N} %-22s %s\n" "Python Proxy (80)"     "$(port_status 80)"
-  printf "${C}│${N} %-22s %s\n" "Python Proxy (8080)"   "$(port_status 8080)"
-  printf "${C}│${N} %-22s %s\n" "VMess WS (443)"        "$(port_status 443)"
-  printf "${C}│${N} %-22s %s\n" "VLESS WS (443)"        "$(port_status 443)"
-  printf "${C}│${N} %-22s %s\n" "Trojan WS (443)"       "$(port_status 443)"
-  echo -e "${C}└─────────────────────────────────────────┘${N}"
+  echo -e "${C}--------------------------------------------------${N}"
+  echo -e "  ${W}PROTOCOL STATUS${N}"
+  echo -e "${C}--------------------------------------------------${N}"
+  status_line 22   "SSH (OpenSSH)           Port 22"
+  status_line 109  "Dropbear                Port 109/143"
+  status_line 80   "Python Proxy            Port 80"
+  status_line 8080 "Python Proxy            Port 8080"
+  status_line 443  "VMess / VLESS / Trojan  Port 443"
+  echo -e "${C}--------------------------------------------------${N}"
 }
-
 
 add_ssh() {
   read -p "Username: " user
@@ -446,25 +444,29 @@ restart_all() {
 
 while true; do
   clear
-  echo -e "${C}╔═════════════════════════════════════════╗${N}"
-  echo -e "${C}║${Y}        ★  ZAINWOLF VPS PANEL  ★         ${C}║${N}"
-  echo -e "${C}║${W}   SSH • Python Proxy • V2Ray • Trojan   ${C}║${N}"
-  echo -e "${C}╚═════════════════════════════════════════╝${N}"
-  echo -e " ${W}Domain:${N} $DOMAIN"
-  echo -e " ${W}Server IP:${N} $IP"
+  echo -e "${C}==================================================${N}"
+  echo -e "        ${Y}Z A I N W O L F   V P S   P A N E L${N}"
+  echo -e "     ${W}SSH  |  Python Proxy  |  V2Ray  |  Trojan${N}"
+  echo -e "${C}==================================================${N}"
+  echo ""
+  echo -e "  ${W}Domain    :${N} $DOMAIN"
+  echo -e "  ${W}Server IP :${N} $IP"
   echo ""
   show_status
   echo ""
-  echo -e " ${G}1)${N} Create SSH account"
-  echo -e " ${G}2)${N} Create VMess account"
-  echo -e " ${G}3)${N} Create VLESS account"
-  echo -e " ${G}4)${N} Create Trojan account"
-  echo -e " ${G}5)${N} List accounts"
-  echo -e " ${G}6)${N} Delete SSH account"
-  echo -e " ${G}7)${N} Restart all services"
-  echo -e " ${R}0)${N} Exit"
-  echo ""
-  read -p " Choose: " opt
+  echo -e "${C}--------------------------------------------------${N}"
+  echo -e "  ${W}MENU${N}"
+  echo -e "${C}--------------------------------------------------${N}"
+  echo -e "   ${C}1.${N}  Create SSH Account"
+  echo -e "   ${C}2.${N}  Create VMess Account"
+  echo -e "   ${C}3.${N}  Create VLESS Account"
+  echo -e "   ${C}4.${N}  Create Trojan Account"
+  echo -e "   ${C}5.${N}  List All Accounts"
+  echo -e "   ${C}6.${N}  Delete SSH Account"
+  echo -e "   ${C}7.${N}  Restart All Services"
+  echo -e "   ${R}0.${N}  Exit"
+  echo -e "${C}==================================================${N}"
+  read -p "  Enter your choice: " opt
   case $opt in
     1) add_ssh ;;
     2) add_xray vmess ;;
@@ -487,82 +489,40 @@ if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow 22,80,109,143,443,8080/tcp >/dev/null
 fi
 
-# ---------- Test account + SELF TEST ----------
-userdel test123 2>/dev/null || true
-useradd -e $(date -d "+30 days" +%F) -s /bin/false -M test123
-echo "test123:test123" | chpasswd -c SHA512
-
-sleep 2
-echo ""
-echo "=============================================="
-echo " SELF TEST (script khud check kar rahi hai)"
-echo "=============================================="
-python3 - <<'TESTEOF'
-import socket
-
-def read_resp(s):
-    data = b""
-    while b"\r\n\r\n" not in data:
-        chunk = s.recv(4096)
-        if not chunk:
-            break
-        data += chunk
-    return data
-
-try:
-    # Payload + CONNECT style (DarkTunnel jaisa)
-    c = socket.create_connection(("127.0.0.1", 8080), timeout=5)
-    c.sendall(b"HEAD http://example.com/ HTTP/1.1\r\nHost: example.com\r\n\r\n")
-    r1 = read_resp(c)
-    c.sendall(b"CONNECT 127.0.0.1:109 HTTP/1.1\r\n\r\n")
-    r2 = read_resp(c)
-    banner = c.recv(1024)
-    c.close()
-    ok = b"101" in r1 and b"200" in r2 and b"SSH" in banner
-    print("Python Proxy (payload+CONNECT):", "WORKING" if ok else "FAILED", r1.split(b"\r\n")[0], r2.split(b"\r\n")[0], banner.strip())
-except Exception as e:
-    print("Python Proxy: FAILED", e)
-TESTEOF
-
-if sshpass -p test123 ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 -p 109 test123@127.0.0.1 exit 2>/dev/null; then
-  echo "SSH Login test (test123): WORKING"
-else
-  echo "SSH Login test (test123): FAILED - check /var/log/auth.log"
-fi
-
 VMESS_JSON="{\"v\":\"2\",\"ps\":\"default\",\"add\":\"$DOMAIN\",\"port\":\"443\",\"id\":\"$UUID\",\"aid\":\"0\",\"net\":\"ws\",\"type\":\"none\",\"host\":\"$DOMAIN\",\"path\":\"/vmess\",\"tls\":\"tls\",\"sni\":\"$DOMAIN\"}"
 
 echo ""
-echo "=============================================="
-echo " INSTALL DONE"
-echo "=============================================="
-echo " Domain        : $DOMAIN"
-echo " Server IP     : $IP"
-echo " Python Proxy  : $DOMAIN:80 and $IP:8080 (payload + CONNECT)"
-echo " SSH WSS       : $DOMAIN:443"
-echo " VMess WS TLS  : $DOMAIN:443  path /vmess"
-echo " VLESS WS TLS  : $DOMAIN:443  path /vless"
-echo " Trojan WS TLS : $DOMAIN:443  path /trojan"
-echo " OpenSSH       : $IP:22"
-echo " Dropbear      : $IP:109, $IP:143"
+echo "=================================================="
+echo "           INSTALLATION COMPLETE"
+echo "=================================================="
 echo ""
-echo " TEST ACCOUNT  : test123 / test123 (30 days)"
-echo " DarkTunnel    : target $DOMAIN:80@test123:test123"
-echo " Payload       : GET http://$DOMAIN/ HTTP/1.1[crlf]Host: $DOMAIN[crlf]Upgrade: websocket[crlf][crlf]"
+echo "  Domain        : $DOMAIN"
+echo "  Server IP     : $IP"
 echo ""
-echo " Default VMess : vmess://$(echo -n "$VMESS_JSON" | base64 -w0)"
-echo " Default VLESS : vless://$UUID@$DOMAIN:443?path=%2Fvless&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#default"
-echo " Default Trojan: trojan://$TROJAN_PASS@$DOMAIN:443?path=%2Ftrojan&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#default"
-echo ""
-echo " PROTOCOL STATUS:"
-for p in "22:SSH OpenSSH" "109:Dropbear" "80:Python Proxy 80" "8080:Python Proxy 8080" "443:VMess/VLESS/Trojan TLS"; do
+echo "--------------------------------------------------"
+echo "  PROTOCOL STATUS"
+echo "--------------------------------------------------"
+for p in "22:SSH (OpenSSH)          Port 22" "109:Dropbear               Port 109/143" "80:Python Proxy           Port 80" "8080:Python Proxy           Port 8080" "443:VMess/VLESS/Trojan     Port 443"; do
   port="${p%%:*}"; name="${p#*:}"
   if ss -tln 2>/dev/null | grep -q ":$port "; then
-    echo "  [WORKING] $name (port $port)"
+    echo "  [ WORKING ]  $name"
   else
-    echo "  [STOPPED] $name (port $port)"
+    echo "  [ STOPPED ]  $name"
   fi
 done
+echo "--------------------------------------------------"
 echo ""
-echo " Type  menu  to create accounts."
-echo "=============================================="
+echo "  SSH WebSocket : $DOMAIN:80"
+echo "  SSH WSS       : $DOMAIN:443"
+echo "  HTTP Proxy    : $IP:8080"
+echo "  VMess         : $DOMAIN:443  path /vmess"
+echo "  VLESS         : $DOMAIN:443  path /vless"
+echo "  Trojan        : $DOMAIN:443  path /trojan"
+echo ""
+echo "  Default VMess : vmess://$(echo -n "$VMESS_JSON" | base64 -w0)"
+echo "  Default VLESS : vless://$UUID@$DOMAIN:443?path=%2Fvless&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#default"
+echo "  Default Trojan: trojan://$TROJAN_PASS@$DOMAIN:443?path=%2Ftrojan&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#default"
+echo ""
+echo "=================================================="
+echo "  Type   menu   to create accounts"
+echo "=================================================="

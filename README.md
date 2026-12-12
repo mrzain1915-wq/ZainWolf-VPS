@@ -29,7 +29,7 @@ injector payloads (DarkTunnel / HTTP Injector style).
 - 🎛️ **Professional panel** — type `menu` for a color UI with live protocol status (● WORKING / ● STOPPED)
 - 👥 Create SSH / VMess / VLESS / Trojan accounts with expiry dates
 - 🔗 Ready-to-share account details: target, proxy, payload, import links
-- 🧪 **Self-test on install** — creates a test account and verifies SSH login before finishing
+- 📊 **Live protocol status** — install finish screen and panel both show which protocols are WORKING
 - 🔒 Python proxy targets are restricted to local SSH ports — it can never be abused as an open proxy
 - 🚫 No license check, no IP lock, no backdoor — clean code you can read
 
@@ -61,31 +61,37 @@ menu
 ```
 
 ```
-╔═════════════════════════════════════════╗
-║        ★  ZAINWOLF VPS PANEL  ★         ║
-║   SSH • Python Proxy • V2Ray • Trojan   ║
-╚═════════════════════════════════════════╝
+==================================================
+        Z A I N W O L F   V P S   P A N E L
+     SSH  |  Python Proxy  |  V2Ray  |  Trojan
+==================================================
 
-┌─────────────────────────────────────────┐
-│        PROTOCOL STATUS                  │
-├─────────────────────────────────────────┤
-│ SSH (OpenSSH 22)       ● WORKING        │
-│ Dropbear (109/143)     ● WORKING        │
-│ Python Proxy (80)      ● WORKING        │
-│ Python Proxy (8080)    ● WORKING        │
-│ VMess WS (443)         ● WORKING        │
-│ VLESS WS (443)         ● WORKING        │
-│ Trojan WS (443)        ● WORKING        │
-└─────────────────────────────────────────┘
+  Domain    : ssh.yourdomain.com
+  Server IP : 1.2.3.4
 
- 1) Create SSH account
- 2) Create VMess account
- 3) Create VLESS account
- 4) Create Trojan account
- 5) List accounts
- 6) Delete SSH account
- 7) Restart all services
- 0) Exit
+--------------------------------------------------
+  PROTOCOL STATUS
+--------------------------------------------------
+  [ WORKING ]  SSH (OpenSSH)           Port 22
+  [ WORKING ]  Dropbear                Port 109/143
+  [ WORKING ]  Python Proxy            Port 80
+  [ WORKING ]  Python Proxy            Port 8080
+  [ WORKING ]  VMess / VLESS / Trojan  Port 443
+--------------------------------------------------
+
+--------------------------------------------------
+  MENU
+--------------------------------------------------
+   1.  Create SSH Account
+   2.  Create VMess Account
+   3.  Create VLESS Account
+   4.  Create Trojan Account
+   5.  List All Accounts
+   6.  Delete SSH Account
+   7.  Restart All Services
+   0.  Exit
+==================================================
+  Enter your choice:
 ```
 
 ## 📱 Client Setup (DarkTunnel / HTTP Injector)
