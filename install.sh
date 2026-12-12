@@ -15,9 +15,9 @@ echo "  Loading protected installer..."
 echo "  Telegram: https://t.me/wolfesim"
 echo "=================================================="
 echo ""
-_D=$(mktemp)
+_D=$(mktemp); _S=$(mktemp)
 cat > "$_D" <<'ZW_EOF'
-ABzY8e~2Ax0{`tiYj@g6vfud?HHtG96H7d7XEG#Yme@G)jsreG;+e61IRZ6Cv5;6v7&96F_ghundhu}VBzO12U2<ZOR8`$w@2>9F
+ABzY8jEx;@0{`tiYj@g6vfud?HHtG96H7d7XEG#Yme@G)jsreG;+e61IRZ6Cv5;6v7&96F_ghundhu}VBzO12U2<ZOR8`$w@2>9F
 lOIY0$14r2a9nr-^>6qfI($6sLSq*B;V^Kf5gZ-28Yf`D=^`5Y9-IdL?E;=bxBCwNeynyZy6Oe~C(A25A^aSmKD8FEZ`lZQ&~CMw
 2R#U*g)4U8&<d`5GtU!l>Dc=uhLIl>YlM#!{2+oCWw1OOzwpQ5afdK<&j;_y@ovHKU?8Ho5MEKCsAi1UP$^gFD{c;dR?B7jqAr7O
 xh_N^jD*doc(VrWsqpA&wTk@;{OLeg0n+)URN32Qmhdn?z87Iw`gqdpc9S93!1gDW<JI=|cA<CD#XfQepTX~ewJ1uCyb&Wm5D?&K
@@ -106,5 +106,9 @@ kKfawz(%VF#?t#+<xBq-0;=l0f1!HuU)Ebuw`tP=y%GnqrREf*0rUhU$QHX3UA;2!=m<)rvkROEVbg26
 A;a>lK~mYG`0?H9S}KaIHXFZKH!Zbhwy}S|dh1gA-y<IJ3w1$mGXPFtWR4ssSKl)ty?*`rVK2agSFc_zhs=9lc&Zit7sAkMtx#G3
 00
 ZW_EOF
-python3 -c "import gzip,base64,sys;sys.stdout.buffer.write(gzip.decompress(base64.b85decode(open(sys.argv[1]).read().replace(chr(10),''))))" "$_D" | bash -s -- "$@"
+python3 -c "import gzip,base64,sys;sys.stdout.buffer.write(gzip.decompress(base64.b85decode(open(sys.argv[1]).read().replace(chr(10),''))))" "$_D" > "$_S"
 rm -f "$_D"
+bash "$_S" "$@"
+_R=$?
+rm -f "$_S"
+exit $_R
