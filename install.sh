@@ -382,6 +382,7 @@ add_ssh() {
   echo "SSH WS      : 80 (Python Proxy)"
   echo "SSH WSS     : 443"
   echo "HTTP Proxy  : $IP:8080"
+  echo "Support     : Join Telegram https://t.me/wolfesim"
   echo "OpenSSH     : $IP:22"
   echo "Dropbear    : $IP:109, $IP:143"
   echo "Username    : $user"
@@ -402,6 +403,7 @@ add_xray() {
     echo ""
     echo -e "${G}Trojan Account Created: $name${N}"
     echo "trojan://$secret@$DOMAIN:443?path=%2Ftrojan&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#$name"
+    echo "Support: Join Telegram https://t.me/wolfesim"
   elif [ "$proto" = "vless" ]; then
     secret=$(cat /proc/sys/kernel/random/uuid)
     jq --arg id "$secret" --arg em "$name@vless" \
@@ -411,6 +413,7 @@ add_xray() {
     echo ""
     echo -e "${G}VLESS Account Created: $name${N}"
     echo "vless://$secret@$DOMAIN:443?path=%2Fvless&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#$name"
+    echo "Support: Join Telegram https://t.me/wolfesim"
   else
     secret=$(cat /proc/sys/kernel/random/uuid)
     jq --arg id "$secret" --arg em "$name@vmess" \
@@ -421,6 +424,7 @@ add_xray() {
     echo ""
     echo -e "${G}VMess Account Created: $name${N}"
     echo "vmess://$(echo -n "$json" | base64 -w0)"
+    echo "Support: Join Telegram https://t.me/wolfesim"
   fi
 }
 
@@ -451,6 +455,7 @@ while true; do
   echo ""
   echo -e "  ${C}Domain    :${N} ${Y}$DOMAIN${N}"
   echo -e "  ${C}Server IP :${N} ${Y}$IP${N}"
+  echo -e "  ${C}Telegram  :${N} ${G}https://t.me/wolfesim${N} ${Y}(Join for Support)${N}"
   echo ""
   show_status
   echo ""
@@ -526,3 +531,7 @@ echo ""
 echo "=================================================="
 echo "  Type   menu   to create accounts"
 echo "=================================================="
+echo ""
+echo "  >>> Join Our Telegram Channel for Support <<<"
+echo "        https://t.me/wolfesim"
+echo ""

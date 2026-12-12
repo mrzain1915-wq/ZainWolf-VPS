@@ -13,6 +13,18 @@ injector payloads (DarkTunnel / HTTP Injector style).
 
 ---
 
+<div align="center">
+
+### 📢 Join Our Telegram Channel for Support & Updates
+
+[![Telegram](https://img.shields.io/badge/Join-@wolfesim-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/wolfesim)
+
+**https://t.me/wolfesim**
+
+</div>
+
+---
+
 ## ✨ Features
 
 | Protocol | Port | Status |
