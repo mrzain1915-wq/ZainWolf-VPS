@@ -45,13 +45,19 @@ apt-get install -y openssh-server dropbear python3 curl wget unzip jq cron socat
 sed -i 's/^#\?Port .*/Port 22/' /etc/ssh/sshd_config
 grep -q "^Port 22" /etc/ssh/sshd_config || echo "Port 22" >> /etc/ssh/sshd_config
 systemctl enable ssh >/dev/null 2>&1 || systemctl enable sshd >/dev/null 2>&1 || true
+# ---- SSH connect banner (shown to every user at connect, cannot be edited) ----
+printf '\n\033[1;36m==================================================\033[0m\n\033[1;33m        WELCOME TO ZAINWOLF SERVER\033[0m\n\033[1;36m==================================================\033[0m\n\033[1;37m   Join Our Telegram Channel for Support:\033[0m\n\033[1;32m        https://t.me/wolfesim\033[0m\n\033[1;35m   Support ke liye channel join karna lazmi hai.\033[0m\n\033[1;36m==================================================\033[0m\n\n' > /etc/zainwolf-banner.txt
+chown root:root /etc/zainwolf-banner.txt
+chmod 444 /etc/zainwolf-banner.txt
+chattr +i /etc/zainwolf-banner.txt 2>/dev/null || true
+grep -q "^Banner" /etc/ssh/sshd_config || echo "Banner /etc/zainwolf-banner.txt" >> /etc/ssh/sshd_config
 systemctl restart ssh 2>/dev/null || systemctl restart sshd 2>/dev/null || true
 
 # ---------- Dropbear (109, 143) ----------
 cat > /etc/default/dropbear <<'EOF'
 NO_START=0
 DROPBEAR_PORT=109
-DROPBEAR_EXTRA_ARGS="-p 143"
+DROPBEAR_EXTRA_ARGS="-p 143 -b /etc/zainwolf-banner.txt"
 DROPBEAR_BANNER=""
 DROPBEAR_RECEIVE_WINDOW=65536
 EOF
