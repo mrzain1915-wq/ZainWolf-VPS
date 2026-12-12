@@ -346,7 +346,7 @@ IP=$(curl -s ipv4.icanhazip.com || hostname -I | awk '{print $1}')
 CFG=/usr/local/etc/xray/config.json
 
 # Colors
-G='\033[1;32m'; R='\033[1;31m'; Y='\033[1;33m'; C='\033[1;36m'; W='\033[1;37m'; N='\033[0m'
+G='\033[1;32m'; R='\033[1;31m'; Y='\033[1;33m'; C='\033[1;36m'; W='\033[1;37m'; M='\033[1;35m'; B='\033[1;34m'; BG='\033[1;44m'; N='\033[0m'
 
 status_line() {
   # $1 = port, $2 = label
@@ -359,7 +359,7 @@ status_line() {
 
 show_status() {
   echo -e "${C}--------------------------------------------------${N}"
-  echo -e "  ${W}PROTOCOL STATUS${N}"
+  echo -e "  ${M}PROTOCOL STATUS${N}"
   echo -e "${C}--------------------------------------------------${N}"
   status_line 22   "SSH (OpenSSH)           Port 22"
   status_line 109  "Dropbear                Port 109/143"
@@ -377,7 +377,7 @@ add_ssh() {
   useradd -e "$exp" -s /bin/false -M "$user" 2>/dev/null || { echo "User exists or invalid."; return; }
   echo "$user:$pass" | chpasswd -c SHA512
   echo ""
-  echo "SSH Account Created"
+  echo -e "${G}SSH Account Created Successfully${N}"
   echo "Host        : $DOMAIN"
   echo "SSH WS      : 80 (Python Proxy)"
   echo "SSH WSS     : 443"
@@ -400,7 +400,7 @@ add_xray() {
       $CFG > /tmp/cfg.json && mv /tmp/cfg.json $CFG
     systemctl restart xray
     echo ""
-    echo "Trojan Account: $name"
+    echo -e "${G}Trojan Account Created: $name${N}"
     echo "trojan://$secret@$DOMAIN:443?path=%2Ftrojan&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#$name"
   elif [ "$proto" = "vless" ]; then
     secret=$(cat /proc/sys/kernel/random/uuid)
@@ -409,7 +409,7 @@ add_xray() {
       $CFG > /tmp/cfg.json && mv /tmp/cfg.json $CFG
     systemctl restart xray
     echo ""
-    echo "VLESS Account: $name"
+    echo -e "${G}VLESS Account Created: $name${N}"
     echo "vless://$secret@$DOMAIN:443?path=%2Fvless&type=ws&security=tls&sni=$DOMAIN&host=$DOMAIN#$name"
   else
     secret=$(cat /proc/sys/kernel/random/uuid)
@@ -419,7 +419,7 @@ add_xray() {
     systemctl restart xray
     json="{\"v\":\"2\",\"ps\":\"$name\",\"add\":\"$DOMAIN\",\"port\":\"443\",\"id\":\"$secret\",\"aid\":\"0\",\"net\":\"ws\",\"type\":\"none\",\"host\":\"$DOMAIN\",\"path\":\"/vmess\",\"tls\":\"tls\",\"sni\":\"$DOMAIN\"}"
     echo ""
-    echo "VMess Account: $name"
+    echo -e "${G}VMess Account Created: $name${N}"
     echo "vmess://$(echo -n "$json" | base64 -w0)"
   fi
 }
@@ -444,27 +444,27 @@ restart_all() {
 
 while true; do
   clear
-  echo -e "${C}==================================================${N}"
-  echo -e "        ${Y}Z A I N W O L F   V P S   P A N E L${N}"
-  echo -e "     ${W}SSH  |  Python Proxy  |  V2Ray  |  Trojan${N}"
-  echo -e "${C}==================================================${N}"
+  echo -e "${BG}${W}==================================================${N}"
+  echo -e "${BG}${Y}        Z A I N W O L F   V P S   P A N E L       ${N}"
+  echo -e "${BG}${W}     SSH  |  Python Proxy  |  V2Ray  |  Trojan    ${N}"
+  echo -e "${BG}${W}==================================================${N}"
   echo ""
-  echo -e "  ${W}Domain    :${N} $DOMAIN"
-  echo -e "  ${W}Server IP :${N} $IP"
+  echo -e "  ${C}Domain    :${N} ${Y}$DOMAIN${N}"
+  echo -e "  ${C}Server IP :${N} ${Y}$IP${N}"
   echo ""
   show_status
   echo ""
   echo -e "${C}--------------------------------------------------${N}"
-  echo -e "  ${W}MENU${N}"
+  echo -e "  ${M}MENU${N}"
   echo -e "${C}--------------------------------------------------${N}"
-  echo -e "   ${C}1.${N}  Create SSH Account"
-  echo -e "   ${C}2.${N}  Create VMess Account"
-  echo -e "   ${C}3.${N}  Create VLESS Account"
-  echo -e "   ${C}4.${N}  Create Trojan Account"
-  echo -e "   ${C}5.${N}  List All Accounts"
-  echo -e "   ${C}6.${N}  Delete SSH Account"
-  echo -e "   ${C}7.${N}  Restart All Services"
-  echo -e "   ${R}0.${N}  Exit"
+  echo -e "   ${Y}1.${N} ${W}  Create SSH Account${N}"
+  echo -e "   ${Y}2.${N} ${W}  Create VMess Account${N}"
+  echo -e "   ${Y}3.${N} ${W}  Create VLESS Account${N}"
+  echo -e "   ${Y}4.${N} ${W}  Create Trojan Account${N}"
+  echo -e "   ${Y}5.${N} ${W}  List All Accounts${N}"
+  echo -e "   ${Y}6.${N} ${W}  Delete SSH Account${N}"
+  echo -e "   ${Y}7.${N} ${W}  Restart All Services${N}"
+  echo -e "   ${R}0.${N} ${W}Exit${N}"
   echo -e "${C}==================================================${N}"
   read -p "  Enter your choice: " opt
   case $opt in
