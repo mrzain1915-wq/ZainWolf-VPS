@@ -43,7 +43,7 @@ injector payloads (DarkTunnel / HTTP Injector style).
 
 - 🎛️ **Professional panel** — type `menu` for a color UI with live protocol status (● WORKING / ● STOPPED)
 - 👥 Create SSH / VMess / VLESS / Trojan accounts with expiry dates
-- 🔐 Protected encrypted build — installation token required (single-use)
+- 🔐 Protected encrypted build — free install, no token required
 - 📢 SSH connect banner with Telegram channel, shown to every user
 - 🐌 SlowDNS tunnel over DNS (UDP 53) with per-server key
 - 🔗 Ready-to-share account details: target, proxy, payload, import links
@@ -154,4 +154,4 @@ SlowDNS tunnels SSH through DNS queries (UDP port 53) — useful where normal po
 
 The panel shows the SlowDNS host (`dns.yourdomain.com`) and public key with every SSH account. Clients enter host + key in their SlowDNS app.
 
-> 🔐 Installation requires a single-use token. Get yours from our Telegram channel.
+> ✅ Free install — no token required. Support: our Telegram channel.
